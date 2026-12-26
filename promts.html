@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Venari — интерактивный каталог промтов</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--text:#edf2ff;--muted:#a6b2ca;--line:#2a3854;--accent:#8da8ff;--accent2:#a8f0d1;--shadow:0 14px 40px #0003}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4c 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:42px 22px 26px;max-width:1180px;margin:auto}.eyebrow{color:var(--accent2);font-size:12px;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;letter-spacing:-.04em;margin:10px 0 14px}.intro{color:var(--muted);max-width:800px;font-size:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.stat{border:1px solid var(--line);background:#111a2caa;padding:8px 13px;border-radius:12px;color:var(--muted)}.stat b{color:var(--text)}
+main{max-width:1180px;margin:auto;padding:0 22px 70px}.toolbar{position:sticky;top:0;z-index:5;background:#0b1020eF;backdrop-filter:blur(14px);padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 13px;font:inherit}input{flex:1;min-width:210px}select{min-width:190px}
+button{border:1px solid #51658c;background:#263657;color:white;border-radius:10px;padding:9px 13px;font:600 13px inherit;cursor:pointer;transition:.18s}button:hover{background:#354b75;transform:translateY(-1px)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.copy{background:#263d35;border-color:#477b68}.copy:hover{background:#315b4b}.copy.done{background:#275b43;border-color:#5ab78c}.small{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}.prompt-card{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.number{font-size:11px;font-weight:800;letter-spacing:.13em;color:var(--accent2)}h2{font-size:20px;line-height:1.25;margin:13px 0 9px;letter-spacing:-.02em}.description{color:#c0cbe0;margin:0 0 17px;min-height:74px}
+details{border-top:1px solid var(--line);padding-top:13px}summary{cursor:pointer;color:var(--accent);font-weight:650;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"＋";float:right;color:var(--muted)}details[open] summary:after{content:"−"}.prompt-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:12px 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid #26334d;border-radius:12px;padding:15px;color:#dce7ff;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:520px;overflow:auto;margin:0}
+.empty{display:none;text-align:center;padding:50px;color:var(--muted);border:1px dashed var(--line);border-radius:15px;margin-top:20px}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:34px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#244c3d;color:#eafff4;border:1px solid #4b9675;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.description{min-height:0}header{padding-top:30px}.toolbar{position:relative}main{padding-left:15px;padding-right:15px}.card-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Venari · Build sequence</div>
+  <h1>42 промта для создания автономной веб-студии</h1>
+  <p class="intro">Интерактивный справочник по всей последовательности разработки Venari. Для каждого этапа приведено подробное объяснение на русском языке, а исходный англоязычный промт можно раскрыть и скопировать одним нажатием.</p>
+  <div class="stats"><div class="stat"><b>42</b> промта</div><div class="stat"><b>1 → 42</b> последовательность разработки</div><div class="stat"><b>RU</b> пояснения</div><div class="stat"><b>EN</b> оригиналы промтов</div></div>
+</header>
+<main>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Поиск по номеру, названию или описанию…" aria-label="Поиск по промтам">
+    <select id="group" aria-label="Фильтр по этапу">
+      <option value="all">Все 42 промта</option>
+      <option value="1-5">01–05 · Основа и интеграция</option>
+      <option value="6-13">06–13 · Поиск и дизайн-исследование</option>
+      <option value="14-24">14–24 · Создание сайтов</option>
+      <option value="25-32">25–32 · Управление сайтами</option>
+      <option value="33-38">33–38 · Поиск клиентов</option>
+      <option value="39-42">39–42 · Агент, запуск и тестирование</option>
+    </select>
+    <button id="expandAll" type="button">Раскрыть все</button>
+    <button id="collapseAll" type="button">Свернуть все</button>
+  </div>
+  <div class="grid" id="cards">
+    
+      <article class="prompt-card" data-n="1" data-title="prompt 1 — the contract" data-text="prompt 1 — the contract задаёт фундамент проекта: один сервер на python без сторонних библиотек, локальный интерфейс, безопасное хранение данных, единый формат api и выполнение долгих задач в фоне с сохранением прогресса.">
+        <div class="card-head">
+          <div class="number">PROMPT 01</div>
+          <button class="copy small" type="button" data-copy="prompt-1">Копировать промт</button>
+        </div>
+        <h2>Prompt 1 — The Contract</h2>
+        <p class="description">Задаёт фундамент проекта: один сервер на Python без сторонних библиотек, локальный интерфейс, безопасное хранение данных, единый формат API и выполнение долгих задач в фоне с сохранением прогресса.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 1</span><button class="copy" type="button" data-copy="prompt-1">Копировать</button></div>
+          <pre id="prompt-1"><code>We are building Venari, a design search studio and website builder, in ~/venari. Rules
+for every step from now on:
+- One Python 3 server, server.py, standard library only (ThreadingHTTPServer). No
+  framework, no pip packages. Helpers go in modules next to it.
+- It binds 127.0.0.1:8886 and never anything public.
+- Data lives in ~/venari/data: runs/, img/, sites/, clients/, uploads/, settings.json,
+  keys.json (mode 600). Writes are atomic (temp file, then rename).
+- Every /api/ answer is JSON. A problem is {&quot;error&quot;: &quot;one plain sentence&quot;} with status
+  400; never a crash, never a dropped connection.
+- The studio page is a finished download that nobody edits. When I say &quot;the template
+  expects&quot;, read how the page calls that endpoint and match it exactly.
+- Long work (searches, briefs, builds) runs in a background thread and is saved as it
+  goes, so a restart never loses it and the page can poll.
+Make the empty server, start it, and show me it answers.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="2" data-title="prompt 2 — bring in the studio" data-text="prompt 2 — bring in the studio подключает готовый html-шаблон студии к серверу, добавляет pwa-ресурсы, раздачу изображений и загрузок, а также инвентаризацию api-вызовов шаблона в api.md.">
+        <div class="card-head">
+          <div class="number">PROMPT 02</div>
+          <button class="copy small" type="button" data-copy="prompt-2">Копировать промт</button>
+        </div>
+        <h2>Prompt 2 — Bring In the Studio</h2>
+        <p class="description">Подключает готовый HTML-шаблон студии к серверу, добавляет PWA-ресурсы, раздачу изображений и загрузок, а также инвентаризацию API-вызовов шаблона в API.md.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 2</span><button class="copy" type="button" data-copy="prompt-2">Копировать</button></div>
+          <pre id="prompt-2"><code>I saved the studio template as ~/venari/studio.html. Serve it at / and /index.html. Also
+serve:
+- /live-version: {&quot;v&quot;: a hash of studio.html}, so an open page reloads itself after an
+  update;
+- when serving /, add to the head a manifest link, an apple-touch-icon link and the
+  apple-mobile-web-app-capable meta tags, and serve /icon-192.png and /icon-512.png;
+- /img/&lt;file&gt; from data/img and /uploads/&lt;file&gt; from data/uploads (pictures only);
+- a web app manifest at /manifest.webmanifest named Venari, so phones can add it to the
+  home screen.
+Then open the page, read its script and list every /api/ endpoint it calls, grouped by
+screen. Keep that list in API.md: it is our checklist for the rest of the build.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="3" data-title="prompt 3 — talk to your hermes" data-text="prompt 3 — talk to your hermes создаёт единый адаптер для общения venari с hermes: обычные и json-запросы, передача изображений, обработка длинного текста, тайм-ауты и реальные тесты.">
+        <div class="card-head">
+          <div class="number">PROMPT 03</div>
+          <button class="copy small" type="button" data-copy="prompt-3">Копировать промт</button>
+        </div>
+        <h2>Prompt 3 — Talk to Your Hermes</h2>
+        <p class="description">Создаёт единый адаптер для общения Venari с Hermes: обычные и JSON-запросы, передача изображений, обработка длинного текста, тайм-ауты и реальные тесты.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 3</span><button class="copy" type="button" data-copy="prompt-3">Копировать</button></div>
+          <pre id="prompt-3"><code>Write ai.py, the only way Venari talks to a model. Everything goes through my Hermes, so
+any model it can run works:
+- ask(text, images=(), model=None) runs `hermes chat -Q -t todo -q &lt;text&gt; -m &lt;model&gt;
+  --provider &lt;provider&gt;` with the chosen model (see prompt 4), drops any line starting
+  with &quot;session_id:&quot; and returns the reply. One picture goes in with --image; several
+  are joined into one numbered sheet with ffmpeg first. Text too long for a command line
+  goes in a temp file, and Hermes is told to read it with its file tool.
+- ask_json(text, images=()) asks for JSON only, finds the JSON in the reply, and if it
+  does not parse, asks once more with the parse error. Raise a plain error after that.
+- A timeout of 10 minutes, and a clear error if Hermes is missing or does not answer.
+Test both with a real call, one with a picture.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="4" data-title="prompt 4 — settings and connections" data-text="prompt 4 — settings and connections реализует экран подключений и настройки моделей: безопасную работу с ключами, проверку serpapi, обнаружение провайдеров и выбор модели hermes.">
+        <div class="card-head">
+          <div class="number">PROMPT 04</div>
+          <button class="copy small" type="button" data-copy="prompt-4">Копировать промт</button>
+        </div>
+        <h2>Prompt 4 — Settings and Connections</h2>
+        <p class="description">Реализует экран подключений и настройки моделей: безопасную работу с ключами, проверку SerpAPI, обнаружение провайдеров и выбор модели Hermes.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 4</span><button class="copy" type="button" data-copy="prompt-4">Копировать</button></div>
+          <pre id="prompt-4"><code>Build the Connections and Settings endpoints the template expects (see API.md):
+- GET /api/connections: Mobbin, Netlify, SerpAPI and components (21st.dev, prompt 23),
+  each {&quot;connected&quot;: ...} plus the account details when there are any. Never send a key
+  back to the page.
+- POST /api/serpapi/connect {key}: check it with serpapi.com/account.json first, then
+  save it in keys.json. /api/serpapi/disconnect removes it.
+- GET /api/model: {models, providers, catalog, components} (components: see prompt 23).
+  Hermes decides what can run: find its
+  install directory in `hermes --version`, then with Hermes&#x27; own Python call
+  hermes_cli.model_switch.list_authenticated_providers. catalog is {provider: [{id,
+  name}]}, providers is {provider: name}. If that fails, use `hermes config get
+  model.provider` and `model.default`.
+- models is {builder: {provider, model}, light, heavy}.
+- POST /api/model {builder: {provider, model}}: one model does every step, so light,
+  heavy and builder all become this one. Any provider and model Hermes offers is valid.
+  Answer {models}.
+- GET /api/model/all: {providers: [{id, name}]}, every provider Hermes knows
+  (hermes_cli.models.list_available_providers), for adding one with an API key.
+- POST /api/model/add-key {provider, key}: `hermes auth add &lt;provider&gt; --type api-key
+  --label &lt;label&gt; --api-key &lt;key&gt;`, then send a real test message. If it fails, remove
+  that key again and say so. Answer {provider, catalog, providers}.
+SerpAPI is only for finding clients (prompt 34). Pinterest and Research work without
+any key; without SerpAPI the Clients page says so and points to Connections.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="5" data-title="prompt 5 — searches" data-text="prompt 5 — searches описывает сущность поискового запуска, его жизненный цикл, api создания/просмотра/переименования/остановки/удаления и структуру сохраняемых результатов.">
+        <div class="card-head">
+          <div class="number">PROMPT 05</div>
+          <button class="copy small" type="button" data-copy="prompt-5">Копировать промт</button>
+        </div>
+        <h2>Prompt 5 — Searches</h2>
+        <p class="description">Описывает сущность поискового запуска, его жизненный цикл, API создания/просмотра/переименования/остановки/удаления и структуру сохраняемых результатов.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 5</span><button class="copy" type="button" data-copy="prompt-5">Копировать</button></div>
+          <pre id="prompt-5"><code>Build searches. A search is data/runs/&lt;id&gt;.json (id: date-time plus 4 random letters):
+idea, type, flow (&quot;designs&quot; always), sources, status, stage (searching, questions,
+answer, done, stopped, error), qa (thinking, answer, done, stopped, error), rounds,
+scouts, loved, own, rejected, asked, answers, builds.
+- POST /api/runs {idea, sources, type, words, own, free, skipQuestions, client, lang,
+  picker, refs}: create it. type is business, shop, app, landing, portfolio or booking.
+  own=true means the person brings their own pictures, so it goes straight to the
+  picks. free=true means no search and no picks: the builder designs it. skipQuestions
+  skips the questions. client ties it to that client. lang is the studio&#x27;s language.
+  picker is &quot;judge&quot; or &quot;me&quot;. refs is {urls, rebuild}. Own and free searches start at
+  stage &quot;done&quot; with one empty round.
+- GET /api/runs: {runs, mobbin: {connected}, serpapi: {connected}}, every search newest
+  first, with id, title, idea, at, builds, state (working, waiting, done, stopped),
+  &quot;what&quot;
+  (one short line on what it needs now) and how far it got.
+- GET /api/runs/&lt;id&gt;: the whole search.
+- POST /api/runs/&lt;id&gt;/rename {title}, POST /api/runs/&lt;id&gt;/stop {what: search, qa or
+  brief}, POST /api/runs/delete {ids} (to a trash kept 30 days).
+Match the fields the template reads.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="6" data-title="prompt 6 — the plan and the scouts" data-text="prompt 6 — the plan and the scouts заставляет ии сначала спланировать исследование: сформировать краткий бриф и шесть специализированных поисковых агентов-разведчиков с понятными запросами.">
+        <div class="card-head">
+          <div class="number">PROMPT 06</div>
+          <button class="copy small" type="button" data-copy="prompt-6">Копировать промт</button>
+        </div>
+        <h2>Prompt 6 — The Plan and the Scouts</h2>
+        <p class="description">Заставляет ИИ сначала спланировать исследование: сформировать краткий бриф и шесть специализированных поисковых агентов-разведчиков с понятными запросами.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 6</span><button class="copy" type="button" data-copy="prompt-6">Копировать</button></div>
+          <pre id="prompt-6"><code>When a search starts, plan it with ask_json: a 3 to 4 sentence brief (who it is for, the
+feel, the one action), the kind of business in 2 to 4 plain words, and six scouts. Each
+scout covers one part of the page or the feel (hero, main action, proof, the offer, a
+style search, one bolder wild card), with a source and a search query. Pinterest queries
+are what a person types: the first is exactly &quot;website for&quot; plus the business; the
+others vary plain wording (&quot;bakery website design&quot;, &quot;bakery homepage&quot;), with at most one
+plain style word. No designer jargon. Show the scouts in the search as they work: name,
+angle, query, status.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="7" data-title="prompt 7 — pinterest scouts" data-text="prompt 7 — pinterest scouts добавляет сбор визуальных референсов из pinterest: загрузку изображений, фильтрацию неподходящих материалов и выбор пяти наиболее полезных примеров для конкретного проекта.">
+        <div class="card-head">
+          <div class="number">PROMPT 07</div>
+          <button class="copy small" type="button" data-copy="prompt-7">Копировать промт</button>
+        </div>
+        <h2>Prompt 7 — Pinterest Scouts</h2>
+        <p class="description">Добавляет сбор визуальных референсов из Pinterest: загрузку изображений, фильтрацию неподходящих материалов и выбор пяти наиболее полезных примеров для конкретного проекта.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 7</span><button class="copy" type="button" data-copy="prompt-7">Копировать</button></div>
+          <pre id="prompt-7"><code>Pinterest scouts search Pinterest directly, the way its own search page does, with no
+account or key: GET https://www.pinterest.com/resource/BaseSearchResource/get/ with
+source_url /search/pins/?q=&lt;query&gt; and data {&quot;options&quot;: {&quot;query&quot;, &quot;scope&quot;: &quot;pins&quot;,
+&quot;page_size&quot;: 25}}, a browser User-Agent and X-Requested-With: XMLHttpRequest. Take each
+pin&#x27;s 736x image, skip video pins. Download up to 20 images per scout (JPEG via ffmpeg, at most
+700x1600 for the model) into data/img as pin-&lt;hash&gt;.jpg, skipping tiny ones. Then the
+scout looks at its pictures (ask_json with the images) and keeps the 5 that best help
+THIS project, each with &quot;take&quot; (what to borrow, in a few words) and &quot;why&quot; (one
+sentence). Only pins that show a website design count: never a phone app, logo, poster
+or a plain photo. A find is {id, site, url, img, take, why, source}.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="8" data-title="prompt 8 — research scouts" data-text="prompt 8 — research scouts добавляет веб-исследование реальных сайтов конкурентов или примеров бизнеса, открытие страниц в браузере, снятие скриншотов и оценку визуального качества.">
+        <div class="card-head">
+          <div class="number">PROMPT 08</div>
+          <button class="copy small" type="button" data-copy="prompt-8">Копировать промт</button>
+        </div>
+        <h2>Prompt 8 — Research Scouts</h2>
+        <p class="description">Добавляет веб-исследование реальных сайтов конкурентов или примеров бизнеса, открытие страниц в браузере, снятие скриншотов и оценку визуального качества.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 8</span><button class="copy" type="button" data-copy="prompt-8">Копировать</button></div>
+          <pre id="prompt-8"><code>Add the Research source. It finds the best websites of this kind of business in one of
+three ways, chosen per search (researchMode):
+- &quot;web&quot;: Hermes searches the web with its own search tool. Run Hermes&#x27; own Python (from
+  its install directory) on tools.web_tools.web_search_tool, with your Hermes home.
+  Needs Hermes 0.22 or newer (`hermes --version`).
+- &quot;ai&quot;: the model names about 20 real businesses of this kind known for great websites,
+  with their addresses. Ones that do not open drop out.
+- &quot;both&quot;: both lists; each find keeps foundBy &quot;web&quot; or &quot;ai&quot;.
+Skip directories like Yelp, Tripadvisor, Facebook, Instagram, Pinterest and Wikipedia,
+open up to 8 in a real browser (Playwright, installed with npx, 1440x900, wait for
+fonts) and save the first screen as a picture. A design director (ask_json with the
+pictures) rates each from 1 to 10 for how premium it looks and keeps the best three as
+finds with source &quot;websites&quot;.
+GET /api/runs also answers web: {ready: true, hermes: &quot;0.22.7&quot;, webOk, minHermes:
+&quot;0.22&quot;}; webOk is false on an older Hermes, and the page then offers only &quot;ai&quot;.
+POST /api/runs and POST /api/runs/&lt;id&gt;/again take researchMode.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="9" data-title="prompt 9 — mobbin scouts" data-text="prompt 9 — mobbin scouts подключает mobbin как дополнительный источник ui-референсов, включая авторизацию, хранение и обновление токенов, а также поведение интерфейса при отсутствии подключения.">
+        <div class="card-head">
+          <div class="number">PROMPT 09</div>
+          <button class="copy small" type="button" data-copy="prompt-9">Копировать промт</button>
+        </div>
+        <h2>Prompt 9 — Mobbin Scouts</h2>
+        <p class="description">Подключает Mobbin как дополнительный источник UI-референсов, включая авторизацию, хранение и обновление токенов, а также поведение интерфейса при отсутствии подключения.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 9</span><button class="copy" type="button" data-copy="prompt-9">Копировать</button></div>
+          <pre id="prompt-9"><code>Add Mobbin as a source. Connect it from the Connections card (Mobbin&#x27;s own sign-in; keep
+the tokens in data/mobbin.json, mode 600, and refresh them when they expire). A Mobbin
+scout searches website sections with its query (one kind of section in plain words, the
+way Mobbin tags them: &quot;hero section with full-bleed photography&quot;), downloads the section
+images to data/img, and picks 5 like the Pinterest scouts. Without Mobbin connected the
+source is greyed out with &quot;Connect Mobbin in Connections first&quot;.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="10" data-title="prompt 10 — the judge" data-text="prompt 10 — the judge объединяет найденные материалы и выбирает пять взаимодополняющих референсов, чтобы они описывали разные части будущей страницы, а не повторяли один тип секции.">
+        <div class="card-head">
+          <div class="number">PROMPT 10</div>
+          <button class="copy small" type="button" data-copy="prompt-10">Копировать промт</button>
+        </div>
+        <h2>Prompt 10 — The Judge</h2>
+        <p class="description">Объединяет найденные материалы и выбирает пять взаимодополняющих референсов, чтобы они описывали разные части будущей страницы, а не повторяли один тип секции.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 10</span><button class="copy" type="button" data-copy="prompt-10">Копировать</button></div>
+          <pre id="prompt-10"><code>When every scout is done, a design director judges all the finds together (ask_json with
+the pictures, in order): pick the 5 best references for THIS project. Five different
+sites or pins that together cover the page (a hero, the main action, proof, the offer,
+the feel), not five heroes. For each: section (two or three words), take, special (what
+makes it special), why (how it fits). Save the round with every candidate and the picks.
+Address the person as &quot;you&quot;. If the person chose to pick themselves, show every find.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="11" data-title="prompt 11 — love, your own pictures, and find more" data-text="prompt 11 — love, your own pictures, and find more добавляет пользовательские изображения и сайты в подборку, позволяет отмечать избранное и запускать новые раунды поиска без повторного показа отклонённых находок.">
+        <div class="card-head">
+          <div class="number">PROMPT 11</div>
+          <button class="copy small" type="button" data-copy="prompt-11">Копировать промт</button>
+        </div>
+        <h2>Prompt 11 — Love, Your Own Pictures, and Find More</h2>
+        <p class="description">Добавляет пользовательские изображения и сайты в подборку, позволяет отмечать избранное и запускать новые раунды поиска без повторного показа отклонённых находок.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 11</span><button class="copy" type="button" data-copy="prompt-11">Копировать</button></div>
+          <pre id="prompt-11"><code>Picks:
+- POST /api/runs/&lt;id&gt;/love {id, on}: love or unlove a find; at most 5 loved.
+- POST /api/runs/&lt;id&gt;/own {name, data}: a picture the person brings (a data URL, max 12
+  MB). Save it as a JPEG in data/img, make it a find with source &quot;own&quot;, and love it
+  while there is room.
+- POST /api/runs/&lt;id&gt;/site {url}: a website the person names. Open it with Playwright,
+  save the first screen, make it a find with source &quot;websites&quot;, love it while there is
+  room. Refuse local or private addresses.
+- Both answer {own, loved}; these finds stay in the search&#x27;s own list, not in a round.
+- POST /api/runs/&lt;id&gt;/again: a new round. Everything shown and not loved counts as a no
+  and never comes back; the plan aims at the parts of the page not loved yet. Changing
+  the loved designs marks the brief as stale.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="12" data-title="prompt 12 — questions about the picks" data-text="prompt 12 — questions about the picks формирует уточняющие вопросы после выбора референсов: аудитория, назначение страницы, обязательные блоки и ограничения. ответы сохраняются и при необходимости уточняются один раз.">
+        <div class="card-head">
+          <div class="number">PROMPT 12</div>
+          <button class="copy small" type="button" data-copy="prompt-12">Копировать промт</button>
+        </div>
+        <h2>Prompt 12 — Questions About the Picks</h2>
+        <p class="description">Формирует уточняющие вопросы после выбора референсов: аудитория, назначение страницы, обязательные блоки и ограничения. Ответы сохраняются и при необходимости уточняются один раз.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 12</span><button class="copy" type="button" data-copy="prompt-12">Копировать</button></div>
+          <pre id="prompt-12"><code>After the picks, ask the questions the brief still needs (ask_json with the loved
+pictures). 4 to 6 questions with 3 to 5 short options each, in this order: one that
+names what the picks have in common and asks whether to keep it; what exactly to take
+from one or two of the picks; who it is for (multi); the one thing a visitor must do;
+what it must contain (multi); anything they do not want. Never ask about colours or
+fonts: the picks show the look. No &quot;Other&quot; option: there is always a box for own words.
+POST /api/runs/&lt;id&gt;/questions {lang} writes them, in the studio&#x27;s language;
+/api/runs/&lt;id&gt;/answer saves the answers; at most one round of follow-ups when an answer
+is vague. /api/runs/&lt;id&gt;/qa-done ends the questions. Stop works on these too.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="13" data-title="prompt 13 — the creative brief" data-text="prompt 13 — the creative brief создаёт подробное творческое тз на основе выбранных референсов и ответов пользователя, сохраняя его формулировки и не приписывая ему неозвученные пожелания.">
+        <div class="card-head">
+          <div class="number">PROMPT 13</div>
+          <button class="copy small" type="button" data-copy="prompt-13">Копировать промт</button>
+        </div>
+        <h2>Prompt 13 — The Creative Brief</h2>
+        <p class="description">Создаёт подробное творческое ТЗ на основе выбранных референсов и ответов пользователя, сохраняя его формулировки и не приписывая ему неозвученные пожелания.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 13</span><button class="copy" type="button" data-copy="prompt-13">Копировать</button></div>
+          <pre id="prompt-13"><code>POST /api/runs/&lt;id&gt;/brief writes the creative brief (ask with the loved pictures): #
+title; ## The project (who it is for, the one action); ## The feel; ## The page, section
+by section, in the order the references show; ## What to take from each reference; ##
+Rules. The references ARE the look: name the colours you see, the kind of type, the
+photos (how many, how big, their light), density. Keep the person&#x27;s own words; never
+present something as their wish unless they said it. No example headlines. Plain
+English, no em dashes. POST /api/runs/&lt;id&gt;/brief-text saves an edit; /api/runs/&lt;id&gt;/type
+changes what is being made and rewrites the brief.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="14" data-title="prompt 14 — websites on disk" data-text="prompt 14 — websites on disk устанавливает файловую структуру версий сайтов, url для просмотра концептов, обложки и job.json с состоянием и метаданными каждой сборки.">
+        <div class="card-head">
+          <div class="number">PROMPT 14</div>
+          <button class="copy small" type="button" data-copy="prompt-14">Копировать промт</button>
+        </div>
+        <h2>Prompt 14 — Websites on Disk</h2>
+        <p class="description">Устанавливает файловую структуру версий сайтов, URL для просмотра концептов, обложки и job.json с состоянием и метаданными каждой сборки.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 14</span><button class="copy" type="button" data-copy="prompt-14">Копировать</button></div>
+          <pre id="prompt-14"><code>Every website lives in data/sites/&lt;lead&gt;/v&lt;n&gt;/ (lead: one number per search or client,
+v1, v2... for each version). Serve them at /concepts/&lt;lead&gt;/v&lt;n&gt;/... with the right
+content types, and a cover picture at /cover/&lt;lead&gt;/v&lt;n&gt;.jpg (the first screen, taken
+with Playwright after a build). Each version has a job.json: status, stage, seconds,
+builder, photos, language, done, ok, error, note.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="15" data-title="prompt 15 — the build" data-text="prompt 15 — the build реализует основной конвейер генерации сайта: арт-директор готовит direction.md, затем hermes создаёт сайт в изолированной среде с ограничениями по фактам, адаптивности и времени.">
+        <div class="card-head">
+          <div class="number">PROMPT 15</div>
+          <button class="copy small" type="button" data-copy="prompt-15">Копировать промт</button>
+        </div>
+        <h2>Prompt 15 — The Build</h2>
+        <p class="description">Реализует основной конвейер генерации сайта: арт-директор готовит DIRECTION.md, затем Hermes создаёт сайт в изолированной среде с ограничениями по фактам, адаптивности и времени.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 15</span><button class="copy" type="button" data-copy="prompt-15">Копировать</button></div>
+          <pre id="prompt-15"><code>POST /api/runs/&lt;id&gt;/venari {photos, language, languages, urls, uploads, directions,
+fresh, components, video} builds a new version in the background, in two steps.
+First an art director (ask_json with the loved pictures and the brief) writes
+DIRECTION.md: one idea, the first screen, every section with its composition, the fonts,
+the exact colours, the photo look, a motion plan and one signature moment. The picks set
+the style. Without picks, or with fresh=true, the art director chooses its own colours,
+type and layout. Each new version is told what earlier ones did and takes another way.
+Then the builder: my Hermes, `hermes -z &lt;prompt&gt; --yolo -m &lt;model&gt; --provider
+&lt;provider&gt;`
+in the version folder, with the model chosen in Settings at that moment and its own
+clean Hermes home per build (a copy of my config and sign-in, no memory or past
+sessions), so builds never learn from each other. The prompt starts with: &quot;You are a
+senior UX/UI designer and front-end developer at a world-class design studio. You design
+and build websites that business owners are proud to pay for.&quot; Then the brief, the loved
+pictures (copied into _inspiration/), the business facts and: build DIRECTION.md, in the
+style of the picks but as its own website; exact alignment, no empty boxes; content
+grows with the screen from a phone to a 2560px monitor; never copy logos, names or text;
+no invented reviews, quotes, awards or numbers; no placeholder a visitor could see;
+forms
+thank the visitor and send nothing yet. 90 minutes at most: if a finished page exists
+then, keep it with a note. If the model cannot start, end with a plain error, never ok.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="16" data-title="prompt 16 — the builder looks at its work" data-text="prompt 16 — the builder looks at its work добавляет визуальную самопроверку сайта в браузере на настольном, широком и мобильном экранах, а также локальные копии библиотек анимации и 3d.">
+        <div class="card-head">
+          <div class="number">PROMPT 16</div>
+          <button class="copy small" type="button" data-copy="prompt-16">Копировать промт</button>
+        </div>
+        <h2>Prompt 16 — The Builder Looks at Its Work</h2>
+        <p class="description">Добавляет визуальную самопроверку сайта в браузере на настольном, широком и мобильном экранах, а также локальные копии библиотек анимации и 3D.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 16</span><button class="copy" type="button" data-copy="prompt-16">Копировать</button></div>
+          <pre id="prompt-16"><code>Give the builder a tool: tools/look in its folder. It opens the page like a visitor
+(Playwright, desktop 1440x900, a wide 1920 screen and phone 390x844), scrolls down step
+by step and saves look/desktop-1.png, look/wide-1920-1.png, look/phone-1.png... The
+brief
+tells the builder to run it and check its own screenshots before it says it is done.
+Copy gsap, ScrollTrigger, lenis and three.js into each folder&#x27;s vendor/ so it can use
+them without a network.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="17" data-title="prompt 17 — real fonts" data-text="prompt 17 — real fonts обеспечивает реальные локальные шрифты: выбор гарнитур, загрузку woff2, генерацию css и кэширование, чтобы сайты не зависели от внешней загрузки шрифтов.">
+        <div class="card-head">
+          <div class="number">PROMPT 17</div>
+          <button class="copy small" type="button" data-copy="prompt-17">Копировать промт</button>
+        </div>
+        <h2>Prompt 17 — Real Fonts</h2>
+        <p class="description">Обеспечивает реальные локальные шрифты: выбор гарнитур, загрузку WOFF2, генерацию CSS и кэширование, чтобы сайты не зависели от внешней загрузки шрифтов.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 17</span><button class="copy" type="button" data-copy="prompt-17">Копировать</button></div>
+          <pre id="prompt-17"><code>Give every build real fonts. The art director names a display and a body family in
+DIRECTION.md; fetch them from the Fontsource catalogue (api.fontsource.org) as woff2
+into
+the folder&#x27;s vendor/fonts/, write vendor/fonts/fonts.css with @font-face rules and
+the variables --font-display and --font-body, and cache the files in data/fonts so a
+family is fetched once. Tell the builder to use only installed families.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="18" data-title="prompt 18 — design suggestions" data-text="prompt 18 — design suggestions добавляет автоматическую дизайн-ревизию после сборки. она предлагает улучшения, но не запускает дорогую пересборку без решения пользователя; автоматически исправляются только критические проблемы.">
+        <div class="card-head">
+          <div class="number">PROMPT 18</div>
+          <button class="copy small" type="button" data-copy="prompt-18">Копировать промт</button>
+        </div>
+        <h2>Prompt 18 — Design Suggestions</h2>
+        <p class="description">Добавляет автоматическую дизайн-ревизию после сборки. Она предлагает улучшения, но не запускает дорогую пересборку без решения пользователя; автоматически исправляются только критические проблемы.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 18</span><button class="copy" type="button" data-copy="prompt-18">Копировать</button></div>
+          <pre id="prompt-18"><code>Design checks suggest and never rebuild on their own: a rework costs a long, expensive
+run. After a build, a design director compares the screenshots with the loved pictures
+(ask_json): does it carry their style as its own website, not a copy of one picture?
+Each
+finding becomes a suggestion on the version: suggestions: [{id, from, text}], worded so
+it can be sent as a change. POST /api/websites/review {build} runs the same check on a
+finished version in the background (reviewing, reviewStage, reviewed in the answer).
+Only
+real breakage is fixed by itself: a broken page, untrue claims, the copy check.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="19" data-title="prompt 19 — rebuild an uploaded design" data-text="prompt 19 — rebuild an uploaded design позволяет воспроизводить дизайн по загруженному скриншоту: измерять основные цвета, повторять структуру и адаптацию, но использовать собственные тексты и факты бизнеса.">
+        <div class="card-head">
+          <div class="number">PROMPT 19</div>
+          <button class="copy small" type="button" data-copy="prompt-19">Копировать промт</button>
+        </div>
+        <h2>Prompt 19 — Rebuild an Uploaded Design</h2>
+        <p class="description">Позволяет воспроизводить дизайн по загруженному скриншоту: измерять основные цвета, повторять структуру и адаптацию, но использовать собственные тексты и факты бизнеса.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 19</span><button class="copy" type="button" data-copy="prompt-19">Копировать</button></div>
+          <pre id="prompt-19"><code>On the Build step a person can upload screenshots (/api/inspiration/upload, max 3). The
+first one is the design to rebuild, not inspiration: save it as design.png in the
+version folder and tell the builder to build THIS design as a real website: its layout,
+colours, typography, photography and every section, on desktop and phone, with this
+business&#x27;s own words and facts, never its logo or text. Measure the design&#x27;s colours
+from its pixels (ffmpeg to raw RGB, count, keep the main neutrals and accents as hex)
+and put the exact values in the prompt. The builder checks its screenshots against
+design.png before it says it is done. Other screenshots and website links stay
+inspiration.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="20" data-title="prompt 20 — copy that sounds human" data-text="prompt 20 — copy that sounds human проверяет видимый текст на шаблонные ии-формулировки и вымышленные утверждения, затем при необходимости переписывает только проблемные фрагменты, не меняя дизайн.">
+        <div class="card-head">
+          <div class="number">PROMPT 20</div>
+          <button class="copy small" type="button" data-copy="prompt-20">Копировать промт</button>
+        </div>
+        <h2>Prompt 20 — Copy That Sounds Human</h2>
+        <p class="description">Проверяет видимый текст на шаблонные ИИ-формулировки и вымышленные утверждения, затем при необходимости переписывает только проблемные фрагменты, не меняя дизайн.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 20</span><button class="copy" type="button" data-copy="prompt-20">Копировать</button></div>
+          <pre id="prompt-20"><code>After the build, read the text a visitor sees (from the page in the browser) and look
+for AI-sounding copy: stock words (elevate, unlock, seamless, curated, journey...), em
+dashes, &quot;not just X but Y&quot;, invented numbers. If there are any, one more Hermes turn
+rewrites ONLY those words, keeping the design exactly. Check again and keep the result.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="21" data-title="prompt 21 — photos" data-text="prompt 21 — photos добавляет три сценария работы с изображениями: без фото, с пользовательскими фотографиями или с генерацией через higgsfield; учитывает авторизацию, стоимость и ограничения.">
+        <div class="card-head">
+          <div class="number">PROMPT 21</div>
+          <button class="copy small" type="button" data-copy="prompt-21">Копировать промт</button>
+        </div>
+        <h2>Prompt 21 — Photos</h2>
+        <p class="description">Добавляет три сценария работы с изображениями: без фото, с пользовательскими фотографиями или с генерацией через Higgsfield; учитывает авторизацию, стоимость и ограничения.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 21</span><button class="copy" type="button" data-copy="prompt-21">Копировать</button></div>
+          <pre id="prompt-21"><code>The Build step asks how the photos are made: none (the design carries the page: type,
+layout, drawn shapes), the person&#x27;s own photos (uploaded, saved in assets/own/, listed
+in
+OWN-PHOTOS.md; the builder uses only these), or AI photos through Higgsfield (the
+builder
+decides how many, 12 at most, and writes the prompts in the look of the picks).
+Connect Higgsfield from its card in Connections, signed in with the person&#x27;s own
+account:
+- GET /api/connections also has higgsfield: {signedIn, email, credits}.
+- POST /api/higgsfield/login: the first time, download Higgsfield&#x27;s hf tool from its
+  official GitHub release (higgsfield-ai/cli, this system&#x27;s archive, checked against
+  checksums.txt), run `hf auth login` and answer {url}, the sign-in link it prepares.
+  Run hf with a PATH where open, xdg-open and rundll32 do nothing: hf opens a browser
+  itself, on a sign-in file we read and delete, and the person gets a dead tab.
+- POST /api/higgsfield/finish {url}: when the browser lands on a localhost address this
+  server cannot receive, the person pastes it and we pass it to the waiting hf.
+- POST /api/higgsfield/logout signs out.
+Generate AI photos before the build with `hf`, using nano_banana_pro, save them in
+assets/, list them in the brief with what each shows, and record photosMade in job.json.
+Without a sign-in, refuse: &quot;AI photos need Higgsfield. Connect it in Connections, or
+choose another option.&quot; Say what it costs before it runs. GET
+/api/runs/&lt;id&gt;/photo-options answers {&quot;library&quot;: 0}: there is no photo library.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="22" data-title="prompt 22 — languages" data-text="prompt 22 — languages добавляет многоязычность сайта: основной язык и до трёх дополнительных, переключатель, единый файл переводов, запоминание выбора и корректный атрибут lang.">
+        <div class="card-head">
+          <div class="number">PROMPT 22</div>
+          <button class="copy small" type="button" data-copy="prompt-22">Копировать промт</button>
+        </div>
+        <h2>Prompt 22 — Languages</h2>
+        <p class="description">Добавляет многоязычность сайта: основной язык и до трёх дополнительных, переключатель, единый файл переводов, запоминание выбора и корректный атрибут lang.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 22</span><button class="copy" type="button" data-copy="prompt-22">Копировать</button></div>
+          <pre id="prompt-22"><code>The Build step picks the website&#x27;s language and up to three more. The builder writes
+every visible word in the main language; with more languages it adds a small language
+switcher that swaps every text (the translations kept in one file), remembers the
+choice, and sets &lt;html lang&gt;. Legal pages too.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="23" data-title="prompt 23 — interactive pieces" data-text="prompt 23 — interactive pieces интегрирует компоненты 21st.dev через cli и react-набор, собирает их локально и проверяет, что на странице действительно работают минимум пять заметных интерактивных элементов.">
+        <div class="card-head">
+          <div class="number">PROMPT 23</div>
+          <button class="copy small" type="button" data-copy="prompt-23">Копировать промт</button>
+        </div>
+        <h2>Prompt 23 — Interactive Pieces</h2>
+        <p class="description">Интегрирует компоненты 21st.dev через CLI и React-набор, собирает их локально и проверяет, что на странице действительно работают минимум пять заметных интерактивных элементов.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 23</span><button class="copy" type="button" data-copy="prompt-23">Копировать</button></div>
+          <pre id="prompt-23"><code>Optional 21st.dev components: when the person turns them on at Build, the builder may
+search 21st.dev for components (hero, gallery, carousel, text effects...) with its
+command line tool (npm @21st-dev/cli), install them into a small shared React kit, and
+bundle them with
+esbuild into vendor/islands.js that the page loads. After the build, check that at least
+five are really on the page, and that they are pieces a visitor sees working (a
+carousel, tilt cards, an animated headline), not plain buttons or inputs.
+The Connections card: POST /api/components/connect {token} (the key from 21st.dev/mcp).
+On the first connect, install the tool into data/21st-cli (npm install --prefix
+data/21st-cli @21st-dev/cli, with the npm next to the Node.js you use), then run one real
+search with the key and save it in data/21st-token (mode 600) only if that works.
+/api/components/disconnect removes the key. GET /api/model answers components: true only
+when the tool and the key are there; otherwise the Build step offers Connect 21st.dev,
+and a build asking for it is refused.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="24" data-title="prompt 24 — a short video" data-text="prompt 24 — a short video добавляет необязательные короткие зацикленные видео, создаваемые через higgsfield, с постером, корректным autoplay без звука и ожиданием завершения генерации.">
+        <div class="card-head">
+          <div class="number">PROMPT 24</div>
+          <button class="copy small" type="button" data-copy="prompt-24">Копировать промт</button>
+        </div>
+        <h2>Prompt 24 — A Short Video</h2>
+        <p class="description">Добавляет необязательные короткие зацикленные видео, создаваемые через Higgsfield, с постером, корректным autoplay без звука и ожиданием завершения генерации.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 24</span><button class="copy" type="button" data-copy="prompt-24">Копировать</button></div>
+          <pre id="prompt-24"><code>Optional at Build: one or two short looping videos (5 to 10 seconds) made through
+Higgsfield from a still the builder chooses, saved in assets/ as mp4 (and a poster
+frame). The page autoplays them muted, inline, looping. The build waits for them before
+it is ready. Say what it costs before it starts.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="25" data-title="prompt 25 — every version in one place" data-text="prompt 25 — every version in one place создаёт общий каталог всех версий сайтов, группирует правки с исходной версией, поддерживает сохранённые дизайны и скачивание версии zip-архивом.">
+        <div class="card-head">
+          <div class="number">PROMPT 25</div>
+          <button class="copy small" type="button" data-copy="prompt-25">Копировать промт</button>
+        </div>
+        <h2>Prompt 25 — Every Version in One Place</h2>
+        <p class="description">Создаёт общий каталог всех версий сайтов, группирует правки с исходной версией, поддерживает сохранённые дизайны и скачивание версии ZIP-архивом.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 25</span><button class="copy" type="button" data-copy="prompt-25">Копировать</button></div>
+          <pre id="prompt-25"><code>GET /api/websites: {websites: [...]}, every version of every search, newest first, with
+what the template reads (build like &quot;1-v3&quot;, title, type, at, url, stage, done, ok,
+error,
+note, photos, language, builder, seconds, run, preview (the Netlify link), changes,
+repurposedFrom, repurposedTitle, saved, usedFor, suggestions, suggestionsApplied as
+{ids,
+in}. Revisions are
+grouped under the version they change. Keep the status fresh from each job.json while a
+build runs.
+- POST /api/designs/save {build, saved}: keep or remove a design in Saved designs
+  (data/saved-designs.json). usedFor lists the clients a design was reused for.
+- GET /api/websites/download?build=: every file of that version as a zip.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="26" data-title="prompt 26 — change a version" data-text="prompt 26 — change a version реализует окно доработки сайта: точечные текстовые изменения, эффекты движения, переход на компоненты 21st.dev, применение рекомендаций ревью и добавление фотографий.">
+        <div class="card-head">
+          <div class="number">PROMPT 26</div>
+          <button class="copy small" type="button" data-copy="prompt-26">Копировать промт</button>
+        </div>
+        <h2>Prompt 26 — Change a Version</h2>
+        <p class="description">Реализует окно доработки сайта: точечные текстовые изменения, эффекты движения, переход на компоненты 21st.dev, применение рекомендаций ревью и добавление фотографий.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 26</span><button class="copy" type="button" data-copy="prompt-26">Копировать</button></div>
+          <pre id="prompt-26"><code>POST /api/websites/rebuild {build, text, changes, motion, c21} is the Rebuild window:
+one new revision (changesOf) that can do any mix of three things:
+- changes: make the person&#x27;s words (text) exactly, keep everything else as it is.
+- motion {parts: scroll/hover/hero, strength: subtle/bold}: add scroll reveals, hover
+  effects or a livelier first screen; no movement for prefers-reduced-motion.
+- c21: rebuild the sections with real 21st.dev components (prompt 23), at least five a
+  visitor sees working, styled to this design.
+Without changes the words stay word for word and text is only a note for the builder.
+Refuse with a plain sentence when nothing is picked, or changes has no text.
+After a revision, fact-check only sentences the old version did not have.
+POST /api/websites/change {build, text, suggestions} applies the review&#x27;s suggestions
+(by id; remember them in suggestionsApplied) the same way, as a revision.
+POST /api/websites/add-images adds AI photos to a version that has none, in its own
+look.
+POST /api/websites/own-photos {build, photos} puts the person&#x27;s uploaded photos into a
+new version. Every one of these uses the model chosen now, and a builder that changes
+nothing ends with a plain error, never ok.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="27" data-title="prompt 27 — watch it while it builds" data-text="prompt 27 — watch it while it builds делает процесс сборки прозрачным: отдаёт частично созданный сайт, журнал действий и сообщений агента, а также позволяет остановить сборку, сохранив результат.">
+        <div class="card-head">
+          <div class="number">PROMPT 27</div>
+          <button class="copy small" type="button" data-copy="prompt-27">Копировать промт</button>
+        </div>
+        <h2>Prompt 27 — Watch It While It Builds</h2>
+        <p class="description">Делает процесс сборки прозрачным: отдаёт частично созданный сайт, журнал действий и сообщений агента, а также позволяет остановить сборку, сохранив результат.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 27</span><button class="copy" type="button" data-copy="prompt-27">Копировать</button></div>
+          <pre id="prompt-27"><code>A version that is still building can be opened: serve whatever the builder has written
+so far, and let the template&#x27;s &quot;Watch next to your picks&quot; view poll it.
+GET /api/websites/&lt;build&gt;/activity: {steps: [{at, kind, text}], count}, newest first and
+at most 60, so the page never looks like a black box. Read the builder&#x27;s session from
+its
+Hermes home (state.db, table messages, role assistant): what it said (kind &quot;said&quot;) and
+each tool call in plain words (kind &quot;did&quot;). Keep the last reading in activity.json,
+because that home is deleted when the build ends.
+POST /api/websites/stop stops a build (kill the builder&#x27;s whole process group) and keeps
+what it made, marked as stopped.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="28" data-title="prompt 28 — delete and restore" data-text="prompt 28 — delete and restore добавляет корзину для запусков и версий сайтов, восстановление удалённого и автоматическую очистку элементов старше 30 дней.">
+        <div class="card-head">
+          <div class="number">PROMPT 28</div>
+          <button class="copy small" type="button" data-copy="prompt-28">Копировать промт</button>
+        </div>
+        <h2>Prompt 28 — Delete and Restore</h2>
+        <p class="description">Добавляет корзину для запусков и версий сайтов, восстановление удалённого и автоматическую очистку элементов старше 30 дней.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 28</span><button class="copy" type="button" data-copy="prompt-28">Копировать</button></div>
+          <pre id="prompt-28"><code>POST /api/websites/delete {builds} moves versions to the trash (data/trash) with the
+date. GET /api/trash: {runs: [{id, title, deletedAt, websites}], websites: [{build, run,
+title, version, deletedAt, img}]}. POST /api/trash/restore {runs: [ids], websites:
+[builds]} puts them back. Empty the trash of anything older than 30 days once a day.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="29" data-title="prompt 29 — publish a preview link" data-text="prompt 29 — publish a preview link подключает netlify для публикации zip-сборки сайта по публичной preview-ссылке и удаления опубликованного сайта.">
+        <div class="card-head">
+          <div class="number">PROMPT 29</div>
+          <button class="copy small" type="button" data-copy="prompt-29">Копировать промт</button>
+        </div>
+        <h2>Prompt 29 — Publish a Preview Link</h2>
+        <p class="description">Подключает Netlify для публикации ZIP-сборки сайта по публичной preview-ссылке и удаления опубликованного сайта.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 29</span><button class="copy" type="button" data-copy="prompt-29">Копировать</button></div>
+          <pre id="prompt-29"><code>Netlify: connect with a personal access token in Connections (check it with
+api.netlify.com/api/v1/user, keep it in keys.json). POST /api/websites/publish {build}
+creates a site the first time and deploys the version folder as a zip; the link is saved
+as preview on the version. /api/websites/unpublish deletes that Netlify site.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="30" data-title="prompt 30 — the email to the client" data-text="prompt 30 — the email to the client генерирует письмо потенциальному клиенту с описанием результата, ссылкой предпросмотра, необязательной ценой и следующим шагом. отправка остаётся ручной.">
+        <div class="card-head">
+          <div class="number">PROMPT 30</div>
+          <button class="copy small" type="button" data-copy="prompt-30">Копировать промт</button>
+        </div>
+        <h2>Prompt 30 — The Email to the Client</h2>
+        <p class="description">Генерирует письмо потенциальному клиенту с описанием результата, ссылкой предпросмотра, необязательной ценой и следующим шагом. Отправка остаётся ручной.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 30</span><button class="copy" type="button" data-copy="prompt-30">Копировать</button></div>
+          <pre id="prompt-30"><code>POST /api/websites/email {build, sender, price: {amount, currency, unit}}: answer {to,
+subject, body, link}. Write a short, friendly email to the
+business the website was made for (ask): what you made for them, the preview link, the
+price if one was given, one clear next step. Signed with the sender&#x27;s name. Plain words,
+no hype, no em dashes. Return it for the person to copy; never send anything.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="31" data-title="prompt 31 — reuse a design for a client" data-text="prompt 31 — reuse a design for a client позволяет повторно использовать готовый дизайн для другого клиента: сохранить визуальную систему, заменить реальные бизнес-данные и при необходимости обновить фотографии.">
+        <div class="card-head">
+          <div class="number">PROMPT 31</div>
+          <button class="copy small" type="button" data-copy="prompt-31">Копировать промт</button>
+        </div>
+        <h2>Prompt 31 — Reuse a Design for a Client</h2>
+        <p class="description">Позволяет повторно использовать готовый дизайн для другого клиента: сохранить визуальную систему, заменить реальные бизнес-данные и при необходимости обновить фотографии.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 31</span><button class="copy" type="button" data-copy="prompt-31">Копировать</button></div>
+          <pre id="prompt-31"><code>POST /api/websites/repurpose {build, client, photos}: copy the version for another
+business and run the builder with: keep the whole design (layout, colours, motion) and
+change everything about the business to the client&#x27;s real details (name, category, town,
+phone, opening hours), the only facts it may state. photos &quot;keep&quot; leaves the photos
+(free). photos &quot;new&quot; replaces every photo that suggests the old business through
+Higgsfield, 12 at most; without Higgsfield refuse: &quot;New photos need Higgsfield. Connect
+it in Connections, or keep the photos.&quot; It uses the model chosen now, and a builder that
+changes nothing ends with a plain error. The new version belongs to the client&#x27;s search,
+which starts from the old search&#x27;s picks and brief.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="32" data-title="prompt 32 — the story of a website" data-text="prompt 32 — the story of a website собирает историю происхождения сайта: идею, источники, разведчиков, избранные референсы, ответы, бриф, параметры сборки и результаты проверок.">
+        <div class="card-head">
+          <div class="number">PROMPT 32</div>
+          <button class="copy small" type="button" data-copy="prompt-32">Копировать промт</button>
+        </div>
+        <h2>Prompt 32 — The Story of a Website</h2>
+        <p class="description">Собирает историю происхождения сайта: идею, источники, разведчиков, избранные референсы, ответы, бриф, параметры сборки и результаты проверок.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 32</span><button class="copy" type="button" data-copy="prompt-32">Копировать</button></div>
+          <pre id="prompt-32"><code>GET /api/websites/&lt;build&gt;/story: everything that made this version, for the Story view:
+the idea, kind, sources, the scouts and their queries, the loved picks, the questions
+and answers, the creative brief, the build choices, the builder, how long it took, and
+the checks (suggestions, copy check). build_choices always exists and has an inspiration
+list. Read it from the search and the version&#x27;s job.json.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="33" data-title="prompt 33 — countries and towns" data-text="prompt 33 — countries and towns добавляет справочник стран и городов на базе geonames с локальной sqlite-базой и api для поиска населённых пунктов.">
+        <div class="card-head">
+          <div class="number">PROMPT 33</div>
+          <button class="copy small" type="button" data-copy="prompt-33">Копировать промт</button>
+        </div>
+        <h2>Prompt 33 — Countries and Towns</h2>
+        <p class="description">Добавляет справочник стран и городов на базе GeoNames с локальной SQLite-базой и API для поиска населённых пунктов.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 33</span><button class="copy" type="button" data-copy="prompt-33">Копировать</button></div>
+          <pre id="prompt-33"><code>Download GeoNames once into data/geonames (cities1000.zip, countryInfo.txt,
+admin1CodesASCII.txt, CC BY 4.0, credit &quot;Places: GeoNames&quot;) and load it into a small
+SQLite file. GET /api/places/countries: {countries: [{code, name, towns}]}. GET
+/api/places/towns?country=&lt;code&gt;&amp;q=&amp;limit=: {towns: [{id, name, regionName,
+population}]},
+towns starting with the text first, biggest first.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="34" data-title="prompt 34 — find clients" data-text="prompt 34 — find clients реализует поиск потенциальных клиентов через google maps и serpapi, анализ их сайтов, оценку потребности в новом сайте и поиск контактного email.">
+        <div class="card-head">
+          <div class="number">PROMPT 34</div>
+          <button class="copy small" type="button" data-copy="prompt-34">Копировать промт</button>
+        </div>
+        <h2>Prompt 34 — Find Clients</h2>
+        <p class="description">Реализует поиск потенциальных клиентов через Google Maps и SerpAPI, анализ их сайтов, оценку потребности в новом сайте и поиск контактного email.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 34</span><button class="copy" type="button" data-copy="prompt-34">Копировать</button></div>
+          <pre id="prompt-34"><code>POST /api/clients/search {category, townId, location, pages} starts a background mission
+and answers {id, done: false, started, steps: []}. GET /api/clients/search/&lt;id&gt;: {id,
+done, steps: [{detail}], found, added, error}. Scout searches Google Maps through
+SerpAPI (engine google_maps, the kind of business in that town). pages is 1 to 3,
+default 1: each page is 20 businesses and one paid search. Keep local businesses, never
+chains or other kinds of place. Merge duplicates by website, but never two clients that
+have no website. Analyst opens each website (Playwright, first screen and the HTML) and
+scores 0 to 100 how much it needs a new one, with the reasons (no online booking, not
+mobile friendly, no reviews shown...) and finds an email on the site. Save clients in
+data/clients. Show the mission&#x27;s steps live; /api/clients/search/&lt;id&gt;/stop stops it.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="35" data-title="prompt 35 — the client list" data-text="prompt 35 — the client list создаёт список найденных компаний с контактами, рейтингами, оценкой качества сайта, причинами оценки и подробной карточкой каждого клиента.">
+        <div class="card-head">
+          <div class="number">PROMPT 35</div>
+          <button class="copy small" type="button" data-copy="prompt-35">Копировать промт</button>
+        </div>
+        <h2>Prompt 35 — The Client List</h2>
+        <p class="description">Создаёт список найденных компаний с контактами, рейтингами, оценкой качества сайта, причинами оценки и подробной карточкой каждого клиента.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 35</span><button class="copy" type="button" data-copy="prompt-35">Копировать</button></div>
+          <pre id="prompt-35"><code>GET /api/clients: {clients: [...], leftOut}, every client with name, website, category,
+location, rating, reviews, email, phone, address, score, reason (a sentence), problems
+(a
+list), and run (its search). A client opens a detail view with all of it.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="36" data-title="prompt 36 — design a website for a client" data-text="prompt 36 — design a website for a client связывает карточку клиента с процессом создания сайта: использует реальные данные компании, предлагает создать черновую идею и позволяет начать новый независимый поиск.">
+        <div class="card-head">
+          <div class="number">PROMPT 36</div>
+          <button class="copy small" type="button" data-copy="prompt-36">Копировать промт</button>
+        </div>
+        <h2>Prompt 36 — Design a Website for a Client</h2>
+        <p class="description">Связывает карточку клиента с процессом создания сайта: использует реальные данные компании, предлагает создать черновую идею и позволяет начать новый независимый поиск.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 36</span><button class="copy" type="button" data-copy="prompt-36">Копировать</button></div>
+          <pre id="prompt-36"><code>POST /api/clients/&lt;id&gt;/design {fresh}: if the client has a search, answer that search.
+If
+not, create nothing and answer {draft: true, idea, client, name}, with the idea written
+from their category and town. Pinterest, Mobbin and Research run only when the person
+ticks them and starts: the page then calls POST /api/runs {client: id}, which puts their
+name and real facts (phone, address, opening hours, rating) on the search and on every
+build. fresh=true detaches the old search; it stays in the list under its own title.
+Their website versions show in Websites under their name.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="37" data-title="prompt 37 — activity" data-text="prompt 37 — activity делает раздел активности полноценным центром состояния: показывает, что выполняется, чего ждёт система, прогресс и время последнего обновления.">
+        <div class="card-head">
+          <div class="number">PROMPT 37</div>
+          <button class="copy small" type="button" data-copy="prompt-37">Копировать промт</button>
+        </div>
+        <h2>Prompt 37 — Activity</h2>
+        <p class="description">Делает раздел активности полноценным центром состояния: показывает, что выполняется, чего ждёт система, прогресс и время последнего обновления.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 37</span><button class="copy" type="button" data-copy="prompt-37">Копировать</button></div>
+          <pre id="prompt-37"><code>Make Activity complete: every search with its state (working, waiting for you, ready,
+stopped), what it needs now, how far it got, and when. The template filters and counts
+them. A working search shows a moving step, never a still screen.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="38" data-title="prompt 38 — find more with other sources" data-text="prompt 38 — find more with other sources расширяет повторный поиск: позволяет добавить другие источники, выбрать автоматический отбор или ручной просмотр, либо переоценить уже собранные материалы без нового поиска.">
+        <div class="card-head">
+          <div class="number">PROMPT 38</div>
+          <button class="copy small" type="button" data-copy="prompt-38">Копировать промт</button>
+        </div>
+        <h2>Prompt 38 — Find More With Other Sources</h2>
+        <p class="description">Расширяет повторный поиск: позволяет добавить другие источники, выбрать автоматический отбор или ручной просмотр, либо переоценить уже собранные материалы без нового поиска.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 38</span><button class="copy" type="button" data-copy="prompt-38">Копировать</button></div>
+          <pre id="prompt-38"><code>POST /api/runs/&lt;id&gt;/again {sources, mode, picker} accepts new sources for the next round
+and whether the judge picks or the person sees every find (picker &quot;judge&quot; or &quot;me&quot;). mode
+&quot;repick&quot; runs no new search: the judge picks again from earlier finds. Refuse while a
+search is running. A source that needs a connection
+(Mobbin) is refused with the sentence the page shows.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="39" data-title="prompt 39 — the venari agent" data-text="prompt 39 — the venari agent добавляет встроенного агента venari для помощи по самой студии: анализ логов и данных, объяснение сбоев, просмотр api.md и перезапуск сервера без раскрытия ключей.">
+        <div class="card-head">
+          <div class="number">PROMPT 39</div>
+          <button class="copy small" type="button" data-copy="prompt-39">Копировать промт</button>
+        </div>
+        <h2>Prompt 39 — The Venari Agent</h2>
+        <p class="description">Добавляет встроенного агента Venari для помощи по самой студии: анализ логов и данных, объяснение сбоев, просмотр API.md и перезапуск сервера без раскрытия ключей.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 39</span><button class="copy" type="button" data-copy="prompt-39">Копировать</button></div>
+          <pre id="prompt-39"><code>The round Venari button opens a chat. Give it its own Hermes profile (venari) whose SOUL
+says it looks after this studio: it can read data/, the logs and API.md, explain what
+happened to a search or a build, and restart the server. POST /api/venari/send {text,
+page, context} saves the message, starts the reply in the background and answers at once
+with {messages: [{role, text}], pending: true}. GET /api/venari answers the same and the
+page polls it; no streaming. /api/venari/new starts a fresh one. Ignore any mention of
+match-tool in context. Keep keys out of its replies.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="40" data-title="prompt 40 — keep it running" data-text="prompt 40 — keep it running настраивает постоянную работу через systemd user service, автоматический перезапуск и корректную фиксацию незавершённых задач после рестарта.">
+        <div class="card-head">
+          <div class="number">PROMPT 40</div>
+          <button class="copy small" type="button" data-copy="prompt-40">Копировать промт</button>
+        </div>
+        <h2>Prompt 40 — Keep It Running</h2>
+        <p class="description">Настраивает постоянную работу через systemd user service, автоматический перезапуск и корректную фиксацию незавершённых задач после рестарта.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 40</span><button class="copy" type="button" data-copy="prompt-40">Копировать</button></div>
+          <pre id="prompt-40"><code>Run Venari as a systemd user service (venari.service, restart on failure, started with
+the machine; `loginctl enable-linger` so it keeps running after I log out). On restart,
+mark any search or build that was working as stopped with a plain note, so nothing spins
+forever.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="41" data-title="prompt 41 — on all your devices" data-text="prompt 41 — on all your devices публикует студию только внутри tailnet tailscale по https, не открывая её напрямую в публичный интернет.">
+        <div class="card-head">
+          <div class="number">PROMPT 41</div>
+          <button class="copy small" type="button" data-copy="prompt-41">Копировать промт</button>
+        </div>
+        <h2>Prompt 41 — On All Your Devices</h2>
+        <p class="description">Публикует студию только внутри tailnet Tailscale по HTTPS, не открывая её напрямую в публичный интернет.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 41</span><button class="copy" type="button" data-copy="prompt-41">Копировать</button></div>
+          <pre id="prompt-41"><code>If Tailscale is installed and up, publish Venari on my tailnet only: `tailscale serve
+--bg --https=8476 http://127.0.0.1:8886`, never on a port something else already uses.
+Print the https link. On a phone: open it, Share, Add to Home Screen.</code></pre>
+        </details>
+      </article>
+
+      <article class="prompt-card" data-n="42" data-title="prompt 42 — the final check" data-text="prompt 42 — the final check завершает разработку системным тестированием: сверяет api с шаблоном, проходит полный пользовательский сценарий и выдаёт отчёт pass/fail по каждому этапу.">
+        <div class="card-head">
+          <div class="number">PROMPT 42</div>
+          <button class="copy small" type="button" data-copy="prompt-42">Копировать промт</button>
+        </div>
+        <h2>Prompt 42 — The Final Check</h2>
+        <p class="description">Завершает разработку системным тестированием: сверяет API с шаблоном, проходит полный пользовательский сценарий и выдаёт отчёт pass/fail по каждому этапу.</p>
+        <details>
+          <summary>Показать оригинальный промт</summary>
+          <div class="prompt-tools"><span>Оригинальный текст · Prompt 42</span><button class="copy" type="button" data-copy="prompt-42">Копировать</button></div>
+          <pre id="prompt-42"><code>Go through API.md and check every endpoint answers the way the template expects. Then do
+one full run in the browser: an idea with &quot;Use my own pictures&quot;, one picture, the
+questions, the brief, a build without photos, its live activity, a change to that
+version, Save design, and Recently deleted. Fix what fails and report each line as pass
+or fail.</code></pre>
+        </details>
+      </article>
+  </div>
+  <div class="empty" id="empty">По вашему запросу ничего не найдено.</div>
+  <p class="footer">Каталог сохраняет исходные тексты промтов. Пояснения предназначены для понимания назначения каждого этапа и не заменяют оригинальные инструкции.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite">Промт скопирован</div>
+<script>
+const cards=[...document.querySelectorAll('.prompt-card')];
+const search=document.getElementById('search'), group=document.getElementById('group');
+function filterCards(){
+ const q=search.value.trim().toLowerCase(), g=group.value;
+ let shown=0;
+ cards.forEach(card=>{
+  const n=Number(card.dataset.n);
+  const groupMatch=g==='all'||g.split('-').map(Number).every((v,i)=>i===0?n>=v:n<=v);
+  const textMatch=!q||card.dataset.text.includes(q)||card.innerText.toLowerCase().includes(q)||String(n).includes(q);
+  const visible=groupMatch&&textMatch;
+  card.hidden=!visible;if(visible)shown++;
+ });
+ document.getElementById('empty').style.display=shown?'none':'block';
+}
+search.addEventListener('input',filterCards);group.addEventListener('change',filterCards);
+document.getElementById('expandAll').addEventListener('click',()=>cards.filter(c=>!c.hidden).forEach(c=>c.querySelector('details').open=true));
+document.getElementById('collapseAll').addEventListener('click',()=>cards.forEach(c=>c.querySelector('details').open=false));
+let toastTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
+async function copyPrompt(id,button){
+ const node=document.getElementById(id);if(!node)return;
+ const text=node.innerText;
+ try{await navigator.clipboard.writeText(text);toast('Промт '+id.replace('prompt-','#')+' скопирован');}
+ catch(e){
+  const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+  try{document.execCommand('copy');toast('Промт скопирован');}catch(_){toast('Не удалось скопировать — выделите текст вручную');}
+  area.remove();
+ }
+ if(button){button.classList.add('done');const old=button.textContent;button.textContent='Скопировано';setTimeout(()=>{button.classList.remove('done');button.textContent=old},1500)}
+}
+document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>copyPrompt(btn.dataset.copy,btn)));
+</script>
+</body></html>
